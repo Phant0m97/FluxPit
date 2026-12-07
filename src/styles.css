@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #07080d;
+  --color-surface: #12151e;
+  --color-surface-2: #1b2130;
+  --color-fg: #f4f1ea;
+  --color-muted: #8d95a8;
+  --color-primary: #ff3d6e;
+  --color-primary-fg: #2a0610;
+  --color-accent: #3ee0c5;
+  --color-accent-fg: #04221c;
+  --color-amber: #ffb020;
+  --color-amber-fg: #2a1800;
+  --color-border: #2c3448;
+  --color-op-alpha: #3ee0c5;
+  --color-op-dread: #ff3d6e;
+  --color-op-vesper: #6eb6ff;
+  --color-op-havoc: #ffb020;
+  --color-op-kestrel: #f0d48a;
+  --color-op-wraith: #c084fc;
+  --color-op-pyre: #ff6a2a;
+  --color-op-barrage: #f59e0b;
+  --color-op-cipher: #22d3ee;
+  --color-op-outlaw: #f43f5e;
+  --font-sans: "Outfit", "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --radius: 0.9rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+}
+
+@keyframes pit-sheen {
+  0% {
+    transform: translateX(-130%);
+  }
+  55%,
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+@keyframes pit-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pit-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pit-app {
+  background:
+    radial-gradient(820px 380px at 88% -8%, color-mix(in oklab, var(--color-primary) 42%, transparent), transparent 62%),
+    radial-gradient(640px 360px at -10% 110%, color-mix(in oklab, var(--color-accent) 32%, transparent), transparent 58%),
+    var(--color-bg);
+}
+
+.pit-home {
+  background:
+    radial-gradient(70% 42% at 78% 0%, #243656 0%, transparent 62%),
+    linear-gradient(180deg, #141c2e 0%, #0b1020 100%);
+}
+
+.deploy-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.deploy-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-fg) 42%, transparent),
+    transparent
+  );
+  animation: pit-sheen 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.super-ready {
+  animation: pit-pulse 0.9s ease-in-out infinite;
+}
+
+.pit-enter {
+  animation: pit-in 0.35s ease-out both;
+}
+
+.hurt-vignette {
+  box-shadow: inset 0 0 90px 24px color-mix(in oklab, var(--color-primary) 62%, transparent);
+}
+
+.hud-chip {
+  border: 1px solid color-mix(in oklab, white 16%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in oklab, #070b14 72%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.fight-call {
+  letter-spacing: 0.04em;
+  text-shadow: 0 10px 30px color-mix(in oklab, black 55%, transparent);
+}
+
+.stick-base {
+  position: absolute;
+  width: 7.25rem;
+  height: 7.25rem;
+  margin-left: -3.625rem;
+  margin-top: -3.625rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, white 28%, transparent);
+  background: color-mix(in oklab, #070b14 38%, transparent);
+  box-shadow: inset 0 0 0 10px color-mix(in oklab, white 6%, transparent);
+}
+
+.stick-rest-left,
+.stick-rest-right {
+  margin: 0;
+}
+
+.stick-rest-left {
+  left: 1.1rem;
+  bottom: 1.1rem;
+  top: auto;
+}
+
+.stick-rest-right {
+  right: 1.1rem;
+  bottom: 1.1rem;
+  left: auto;
+  top: auto;
+}
+
+.stick-attack {
+  border-color: #ff5a66;
+  background: radial-gradient(circle at 50% 50%, #ff2d3a 0 34%, color-mix(in oklab, #ff2d3a 18%, transparent) 35%);
+}
+
+.stick-knob-attack {
+  border-color: #ffd0d4;
+  background: #ff2d3a;
+  box-shadow:
+    inset 0 -8px 0 #c41022,
+    0 8px 18px color-mix(in oklab, black 45%, transparent);
+}
+
+.head-plate {
+  position: absolute;
+  width: 4.6rem;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.head-name {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  line-height: 1;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.head-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.head-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.head-plate-me {
+  width: 5.4rem;
+}
+
+.head-plate-me .head-track {
+  height: 9px;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.1rem;
+  height: 3.1rem;
+  margin-left: -1.55rem;
+  margin-top: -1.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, white 55%, transparent);
+  background: radial-gradient(circle at 35% 30%, #fff, #d7fff4 28%, #149e8c 70%);
+  box-shadow: 0 8px 18px color-mix(in oklab, black 45%, transparent);
+}
+
+.super-btn {
+  width: 4.6rem;
+  height: 4.6rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.super-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.super-core {
+  position: absolute;
+  inset: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, white 40%, var(--color-amber));
+  background: #141820;
+  box-shadow: 0 8px 18px color-mix(in oklab, black 40%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deploy-btn::after,
+  .super-ready,
+  .pit-enter {
+    animation: none;
+  }
+}

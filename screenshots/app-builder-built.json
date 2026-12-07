@@ -1,0 +1,40 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Flux Pit",
+      "hasCanvas": false,
+      "bodyTextLen": 606,
+      "bodyTextHash": "16bb80c813f5ae6b6d3b4b71b46cc4f7e3a84246fb9995977231986854d4a437",
+      "bodyTextPrefix": "FP FLUX PIT Specialist brawl 0 wins · best 0 OPERATORS Alpha Ass",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Flux Pit",
+      "hasCanvas": false,
+      "bodyTextLen": 590,
+      "bodyTextHash": "d9e6ce6103bbf12097b0eca67428a0a6884e7c81b2afb447e9ece154abd27dde",
+      "bodyTextPrefix": "FP FLUX PIT Specialist brawl OPERATORS Alpha Assault · starter D",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": true,
+  "baselineReasons": [
+    "mobile: canvas disappeared"
+  ]
+}

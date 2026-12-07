@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/flux-pit/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Flux Pit",
+      "hasCanvas": true,
+      "bodyTextLen": 784,
+      "bodyTextHash": "27c0b69515a1db01a4966879573b783edad35c2e6a5ceadda3cc3f1ff1049c78",
+      "bodyTextPrefix": "FP FLUX PIT Drop in. Fight. 0 0 0 0 wins · best 0 FIGHT CLASS SK",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Flux Pit",
+      "hasCanvas": true,
+      "bodyTextLen": 768,
+      "bodyTextHash": "b26c0b5c9794a0ea294cd966b5e496366bf6738df4d9d1e325cad7d17205f638",
+      "bodyTextPrefix": "FP FLUX PIT Drop in. Fight. 0 0 0 FIGHT CLASS SKINS PATH OPERATO",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
