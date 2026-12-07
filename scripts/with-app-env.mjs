@@ -111,7 +111,15 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env });
+  // npm exposes Vite as a .cmd shim on Windows, which child_process.spawn
+  // cannot launch without a shell. Invoke Vite's JS entry point with Node so
+  // the standard `npm run dev` path also works on Windows.
+  const windowsVite = process.platform === "win32" && command === "vite";
+  const child = spawn(
+    windowsVite ? process.execPath : command,
+    windowsVite ? [join(projectRoot(), "node_modules/vite/bin/vite.js"), ...args] : args,
+    { stdio: "inherit", env },
+  );
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));
@@ -128,3 +136,4 @@ function main(argv) {
 if (isMainModule(import.meta.url)) {
   main(process.argv.slice(2));
 }
+

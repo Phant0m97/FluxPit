@@ -706,7 +706,9 @@ export function mountMatch(
         plate.el.style.display = "none";
         continue;
       }
-      projectV.set(fighter.x, 2.45, fighter.z).project(camera);
+      // Keep the player's health plate clear of every operator's silhouette.
+      // This is projected every frame so it stays anchored as the player moves.
+      projectV.set(fighter.x, fighter.isPlayer ? 2.8 : 2.45, fighter.z).project(camera);
       if (projectV.z < -1 || projectV.z > 1) {
         plate.el.style.display = "none";
         continue;
@@ -947,3 +949,4 @@ declare global {
     };
   }
 }
+
