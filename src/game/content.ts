@@ -385,6 +385,20 @@ export const MAPS: MapDef[] = [
     hazard: false,
     accent: 0xffb020,
   },
+  {
+    id: "frost",
+    name: "Cryo Deck",
+    blurb: "A chilled steel arena with slick ice lanes and frozen cover.",
+    hazard: false,
+    accent: 0x72d9ff,
+  },
+  {
+    id: "foundry",
+    name: "Ember Forge",
+    blurb: "A dark iron ring with a live furnace pulsing at its center.",
+    hazard: true,
+    accent: 0xff762a,
+  },
 ];
 
 export const MODES: ModeDef[] = [
@@ -709,6 +723,26 @@ export function wallsFor(map: MapId): Wall[] {
     }
     return pillars;
   }
+  if (map === "frost") {
+    return [
+      box(-7.8, -3.4, -2.7, -2.0, h),
+      box(3.4, 7.8, 2.0, 2.7, h),
+      box(-2.7, -2.0, 3.4, 7.8, h),
+      box(2.0, 2.7, -7.8, -3.4, h),
+      box(-1.4, 1.4, -7.2, -5.7, h),
+      box(-1.4, 1.4, 5.7, 7.2, h),
+    ];
+  }
+  if (map === "foundry") {
+    return [
+      box(-8.8, -7.0, -6.4, -2.2, h),
+      box(7.0, 8.8, 2.2, 6.4, h),
+      box(-4.0, -2.4, -1.15, 1.15, h),
+      box(2.4, 4.0, -1.15, 1.15, h),
+      box(-6.4, -3.4, 5.4, 7.0, h),
+      box(3.4, 6.4, -7.0, -5.4, h),
+    ];
+  }
   return [
     box(-4.3, -2.55, -11, -1.15, h),
     box(-4.3, -2.55, 1.15, 11, h),
@@ -734,6 +768,22 @@ export function spawnsFor(map: MapId): { x: number; z: number }[] {
       { x: 10.2, z: -4.2 },
       { x: -10.2, z: -4.2 },
       { x: 0, z: -11.1 },
+    ];
+  }
+  if (map === "frost") {
+    return [
+      { x: 0, z: 11.2 },
+      { x: -10.4, z: 0 },
+      { x: 10.4, z: 0 },
+      { x: 0, z: -11.2 },
+    ];
+  }
+  if (map === "foundry") {
+    return [
+      { x: 0, z: 10.8 },
+      { x: -10.8, z: 0 },
+      { x: 10.8, z: 0 },
+      { x: 0, z: -10.8 },
     ];
   }
   return [

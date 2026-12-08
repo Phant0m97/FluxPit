@@ -12,6 +12,12 @@ export function ambience(map: MapId): Ambience {
   if (map === "cargo") {
     return { bg: 0x24180e, fog: 0x2a1c10, hemiSky: 0xffe2b8, hemiGround: 0x2a2014, sun: 0xfff0d0 };
   }
+  if (map === "frost") {
+    return { bg: 0x091a25, fog: 0x102b3b, hemiSky: 0xc9f2ff, hemiGround: 0x101d2a, sun: 0xe6f7ff };
+  }
+  if (map === "foundry") {
+    return { bg: 0x21100b, fog: 0x32170d, hemiSky: 0xffd0a2, hemiGround: 0x1c100c, sun: 0xffc078 };
+  }
   return { bg: 0x0e241c, fog: 0x123028, hemiSky: 0xc8fff0, hemiGround: 0x10241a, sun: 0xfff4e4 };
 }
 
@@ -61,27 +67,20 @@ function std(color: number, metal: number, rough: number, emissive = 0x000000, i
 }
 
 function groundMesh(map: MapId, vault?: boolean) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
-  const ctx = canvas.getContext("2d");
-  if (ctx) paintArena(ctx, map, vault);
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = new THREE.CanvasTexture(paintGround(map));
   tex.colorSpace = THREE.SRGBColorSpace;
-  const base = import.meta.env.BASE_URL || "/";
-  const img = new Image();
-  img.onload = () => {
-    if (!ctx) return;
-    ctx.drawImage(img, 0, 0, 1024, 1024);
-    paintArena(ctx, map, vault, true);
-    tex.needsUpdate = true;
-  };
-  img.src = `${base}maps/${map}.jpg`;
+  const propsCanvas = document.createElement("canvas");
+  propsCanvas.width = 1024;
+  propsCanvas.height = 1024;
+  const propsCtx = propsCanvas.getContext("2d");
+  if (propsCtx) paintArena(propsCtx, map, vault);
+  const propsTex = new THREE.CanvasTexture(propsCanvas);
+  propsTex.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
   const pad = new THREE.Mesh(
     new THREE.PlaneGeometry(42, 42),
     new THREE.MeshStandardMaterial({
-      color: map === "reactor" ? 0x12080c : map === "cargo" ? 0x1a120c : 0x0c1c18,
+      color: groundEdgeColor(map),
       roughness: 1,
     }),
   );
@@ -94,38 +93,36 @@ function groundMesh(map: MapId, vault?: boolean) {
   art.rotation.x = -Math.PI / 2;
   art.position.y = 0.02;
   group.add(art);
+  const props = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 32),
+    new THREE.MeshBasicMaterial({ map: propsTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  props.rotation.x = -Math.PI / 2;
+  props.position.y = 0.035;
+  props.renderOrder = 1;
+  group.add(props);
   return group;
 }
 
-function paintArena(ctx: CanvasRenderingContext2D, map: MapId, vault?: boolean, overlay = false) {
-  if (!overlay) {
-    ctx.fillStyle = map === "reactor" ? "#1a120f" : map === "cargo" ? "#2a1c10" : "#123028";
-    ctx.fillRect(0, 0, 1024, 1024);
-    ctx.fillStyle = map === "reactor" ? "#2c3548" : map === "cargo" ? "#8a7a62" : "#2f6a58";
-    ctx.beginPath();
-    ctx.arc(512, 512, 430, 0, Math.PI * 2);
-    ctx.fill();
+function groundEdgeColor(map: MapId) {
+  if (map === "reactor") return 0x12080c;
+  if (map === "cargo") return 0x1a120c;
+  if (map === "frost") return 0x091923;
+  if (map === "foundry") return 0x1b0c08;
+  return 0x0c1c18;
+}
+
+function paintArena(ctx: CanvasRenderingContext2D, map: MapId, vault?: boolean) {
+  if (map === "yard") {
+    for (const [x, z] of [
+      [-6.2, 0],
+      [6.2, 0],
+      [0, 9.1],
+      [0, -9.1],
+    ]) {
+      paintGrass(ctx, x, z);
+    }
   }
-  const spots =
-    map === "yard"
-      ? [
-          [-6.2, 0],
-          [6.2, 0],
-          [0, 9.1],
-          [0, -9.1],
-        ]
-      : map === "cargo"
-        ? [
-            [8.2, 7.4],
-            [-8.2, 7.4],
-            [8.2, -7.4],
-            [-8.2, -7.4],
-          ]
-        : [
-            [3.2, 3.2],
-            [-3.2, -3.2],
-          ];
-  for (const [x, z] of spots) paintGrass(ctx, x, z);
   const walls = wallsFor(map).filter((w) => !(vault && isCenter(w)));
   for (const w of walls) paintBlock(ctx, map, w);
   for (let i = 0; i < 6; i++) {
@@ -159,7 +156,63 @@ function paintBlock(ctx: CanvasRenderingContext2D, map: MapId, w: Wall) {
   const z = (w.minZ + w.maxZ) / 2;
   if (map === "yard") paintHedge(ctx, x, z, ww, hh);
   else if (map === "reactor") paintPillar(ctx, x, z, Math.max(ww, hh));
+  else if (map === "frost") paintIceBarrier(ctx, x, z, ww, hh);
+  else if (map === "foundry") paintForgeBlock(ctx, x, z, ww, hh);
   else paintCrate(ctx, x, z, ww, hh);
+}
+
+function paintIceBarrier(ctx: CanvasRenderingContext2D, x: number, z: number, w: number, h: number) {
+  const p = worldPx(x, z);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.fillStyle = "rgba(2, 12, 24, 0.45)";
+  roundRect(ctx, -w / 2 + 6, -h / 2 + 10, w, h, Math.min(10, h * 0.18));
+  ctx.fill();
+  const ice = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+  ice.addColorStop(0, "#d9f8ff");
+  ice.addColorStop(0.45, "#75cbe4");
+  ice.addColorStop(1, "#3985aa");
+  ctx.fillStyle = ice;
+  roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(10, h * 0.18));
+  ctx.fill();
+  ctx.strokeStyle = "rgba(235, 253, 255, 0.82)";
+  ctx.lineWidth = Math.max(2, Math.min(w, h) * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.34, -h * 0.18);
+  ctx.lineTo(-w * 0.06, -h * 0.02);
+  ctx.lineTo(w * 0.12, -h * 0.34);
+  ctx.moveTo(w * 0.08, h * 0.3);
+  ctx.lineTo(w * 0.28, h * 0.08);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function paintForgeBlock(ctx: CanvasRenderingContext2D, x: number, z: number, w: number, h: number) {
+  const p = worldPx(x, z);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  roundRect(ctx, -w / 2 + 7, -h / 2 + 10, w, h, 5);
+  ctx.fill();
+  ctx.fillStyle = "#25252a";
+  roundRect(ctx, -w / 2, -h / 2 + h * 0.16, w, h * 0.84, 5);
+  ctx.fill();
+  const metal = ctx.createLinearGradient(0, -h / 2, 0, h * 0.24);
+  metal.addColorStop(0, "#88817b");
+  metal.addColorStop(0.2, "#4d4b4c");
+  metal.addColorStop(1, "#292a30");
+  ctx.fillStyle = metal;
+  roundRect(ctx, -w / 2, -h / 2, w, h * 0.72, 4);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 118, 42, 0.82)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.36, 0);
+  ctx.lineTo(w * 0.36, 0);
+  ctx.stroke();
+  ctx.fillStyle = "#ff9b42";
+  ctx.fillRect(-w / 2, h * 0.12, w, Math.max(3, h * 0.08));
+  ctx.restore();
 }
 
 function paintHedge(ctx: CanvasRenderingContext2D, x: number, z: number, w: number, h: number) {
@@ -311,10 +364,15 @@ function paintGround(map: MapId) {
   if (map === "reactor") {
     ctx.fillStyle = "#1a120f";
     ctx.fillRect(0, 0, 1024, 1024);
-    ctx.fillStyle = "#2c3548";
+    const metal = ctx.createRadialGradient(cx, cx, 40, cx, cx, pit + 28);
+    metal.addColorStop(0, "#52566a");
+    metal.addColorStop(0.56, "#343c50");
+    metal.addColorStop(1, "#232b3a");
+    ctx.fillStyle = metal;
     ctx.beginPath();
     ctx.arc(cx, cx, pit + 18, 0, Math.PI * 2);
     ctx.fill();
+    drawDeckPanels(ctx, pit + 10, "rgba(149, 168, 204, 0.13)", "#ff3d6e");
     for (let i = 0; i < 7; i++) {
       ctx.strokeStyle = i % 2 ? "#3d4860" : "#242c3c";
       ctx.lineWidth = 18;
@@ -336,9 +394,18 @@ function paintGround(map: MapId) {
     ctx.setLineDash([]);
     chevrons(ctx, "#ffb020");
   } else if (map === "cargo") {
-    ctx.fillStyle = "#6e6a64";
+    ctx.fillStyle = "#282a2c";
     ctx.fillRect(0, 0, 1024, 1024);
-    ctx.fillStyle = "#8d8982";
+    const concrete = ctx.createRadialGradient(cx, cx, 60, cx, cx, pit + 16);
+    concrete.addColorStop(0, "#9a8b78");
+    concrete.addColorStop(0.7, "#756c61");
+    concrete.addColorStop(1, "#4e4a45");
+    ctx.fillStyle = concrete;
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit + 14, 0, Math.PI * 2);
+    ctx.fill();
+    drawDeckPanels(ctx, pit + 4, "rgba(36, 31, 27, 0.22)", "#e2b000");
+    ctx.fillStyle = "#91887d";
     ctx.fillRect(cx - 90, 40, 180, 944);
     ctx.fillRect(40, cx - 90, 944, 180);
     ctx.strokeStyle = "#e2b000";
@@ -356,13 +423,103 @@ function paintGround(map: MapId) {
       const r = 80 + hash(i + 3) * (pit - 40);
       ctx.fillRect(cx + Math.cos(a) * r, cx + Math.sin(a) * r, 10, 6);
     }
+  } else if (map === "frost") {
+    ctx.fillStyle = "#091923";
+    ctx.fillRect(0, 0, 1024, 1024);
+    const ice = ctx.createRadialGradient(cx, cx, 30, cx, cx, pit + 26);
+    ice.addColorStop(0, "#557f96");
+    ice.addColorStop(0.62, "#34596f");
+    ice.addColorStop(1, "#20384b");
+    ctx.fillStyle = ice;
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit + 18, 0, Math.PI * 2);
+    ctx.fill();
+    drawDeckPanels(ctx, pit + 8, "rgba(194, 238, 255, 0.18)", "#8feaff");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit - 8, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(172, 236, 255, 0.22)";
+    ctx.lineWidth = 2;
+    for (let y = 90; y < 980; y += 48) {
+      const offset = Math.floor(y / 48) % 2 ? 24 : 0;
+      for (let x = 80 + offset; x < 980; x += 48) {
+        ctx.beginPath();
+        for (let p = 0; p <= 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          const px = x + Math.cos(a) * 23;
+          const py = y + Math.sin(a) * 23;
+          p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = "rgba(143, 234, 255, 0.72)";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit - 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.7;
+    chevrons(ctx, "#b8f5ff");
+    ctx.globalAlpha = 1;
+  } else if (map === "foundry") {
+    ctx.fillStyle = "#1b0d09";
+    ctx.fillRect(0, 0, 1024, 1024);
+    const iron = ctx.createRadialGradient(cx, cx, 40, cx, cx, pit + 24);
+    iron.addColorStop(0, "#62463c");
+    iron.addColorStop(0.6, "#44322e");
+    iron.addColorStop(1, "#2a211f");
+    ctx.fillStyle = iron;
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit + 18, 0, Math.PI * 2);
+    ctx.fill();
+    drawDeckPanels(ctx, pit + 8, "rgba(22, 12, 9, 0.28)", "#ff762a");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cx, pit - 20, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(255, 118, 42, 0.23)";
+    ctx.lineWidth = 7;
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const r = 170 + hash(i + 22) * 110;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r, cx + Math.sin(a) * r);
+      ctx.lineTo(cx + Math.cos(a + 0.08) * (r + 50), cx + Math.sin(a + 0.08) * (r + 50));
+      ctx.lineTo(cx + Math.cos(a - 0.05) * (r + 120), cx + Math.sin(a - 0.05) * (r + 120));
+      ctx.stroke();
+    }
+    ctx.restore();
+    const core = ctx.createRadialGradient(cx, cx, 22, cx, cx, 152);
+    core.addColorStop(0, "#ffbd55");
+    core.addColorStop(0.36, "#ff762a");
+    core.addColorStop(0.68, "#a73a1a");
+    core.addColorStop(1, "rgba(88, 26, 16, 0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cx, 152, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 172, 72, 0.86)";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(cx, cx, 164, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.82;
+    chevrons(ctx, "#ffad42");
+    ctx.globalAlpha = 1;
   } else {
     ctx.fillStyle = "#163528";
     ctx.fillRect(0, 0, 1024, 1024);
-    ctx.fillStyle = "#1f6a45";
+    const grass = ctx.createRadialGradient(cx, cx, 30, cx, cx, pit + 24);
+    grass.addColorStop(0, "#3c7756");
+    grass.addColorStop(0.64, "#286648");
+    grass.addColorStop(1, "#194633");
+    ctx.fillStyle = grass;
     ctx.beginPath();
     ctx.arc(cx, cx, pit + 8, 0, Math.PI * 2);
     ctx.fill();
+    drawDeckPanels(ctx, pit, "rgba(10, 37, 25, 0.18)", "#3ee0c5");
     ctx.fillStyle = "#d9c4a2";
     ctx.fillRect(cx - 70, cx - pit, 140, pit * 2);
     ctx.fillRect(cx - pit, cx - 70, pit * 2, 140);
@@ -387,12 +544,53 @@ function paintGround(map: MapId) {
   }
 
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = map === "cargo" ? "#1a140c" : "#04110c";
+  ctx.strokeStyle = map === "cargo" ? "#1a140c" : map === "frost" ? "#071722" : map === "foundry" ? "#160a07" : "#04110c";
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(cx, cx, pit, 0, Math.PI * 2);
   ctx.stroke();
   return c;
+}
+
+function drawDeckPanels(ctx: CanvasRenderingContext2D, radius: number, seam: string, accent: string) {
+  const cx = 512;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cx, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.strokeStyle = seam;
+  ctx.lineWidth = 2;
+  for (let p = 112; p < 1024; p += 112) {
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, 1024);
+    ctx.moveTo(0, p);
+    ctx.lineTo(1024, p);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1;
+  for (let y = 56; y < 1024; y += 112) {
+    for (let x = 56; x < 1024; x += 112) {
+      ctx.strokeRect(x - 42, y - 42, 84, 84);
+      ctx.fillStyle = "rgba(2, 8, 15, 0.32)";
+      for (const [ox, oy] of [[-37, -37], [37, -37], [-37, 37], [37, 37]]) {
+        ctx.beginPath();
+        ctx.arc(x + ox, y + oy, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = accent;
+  for (let i = 0; i < 26; i++) {
+    const a = hash(i + 91) * Math.PI * 2;
+    const r = 100 + hash(i + 107) * Math.max(40, radius - 100);
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, 3 + hash(i + 4) * 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function chevrons(ctx: CanvasRenderingContext2D, color: string) {

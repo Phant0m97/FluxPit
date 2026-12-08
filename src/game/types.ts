@@ -12,7 +12,7 @@ export type OperatorId =
   | "cipher"
   | "outlaw";
 export type GunId = "pulse" | "spindle" | "arcbolt" | "shredder" | "longrail";
-export type MapId = "yard" | "reactor" | "cargo";
+export type MapId = "yard" | "reactor" | "cargo" | "frost" | "foundry";
 export type ModeId = "scrap" | "cache" | "vault" | "lock" | "last";
 export type SkinId =
   | "stock"

@@ -253,7 +253,7 @@ export function Lobby() {
                       className={`flex min-h-[5.5rem] w-40 shrink-0 items-center gap-2 rounded-2xl border bg-[#121826] p-2 text-left md:w-auto ${on ? "border-amber" : "border-white/10"} ${open ? "" : "opacity-70"}`}
                     >
                       <span className="relative h-[4.4rem] w-14 shrink-0 overflow-hidden rounded-xl">
-                        <Portrait id={item.id} className="h-full w-full" />
+                        <Portrait id={item.id} className="h-full w-full" framing="bust" />
                         {open ? null : (
                           <span className="absolute inset-0 grid place-items-center bg-black/55 text-white">
                             <Lock className="size-4" />
@@ -956,6 +956,24 @@ function Road({ trophies, claimed }: { trophies: number; claimed: number[] }) {
 }
 
 function MapThumb({ id }: { id: MapId }) {
+  if (id === "frost") {
+    return (
+      <span className="relative block h-6">
+        <span className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-accent/70" />
+        <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-accent/70" />
+        <span className="absolute top-1/2 left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent" />
+      </span>
+    );
+  }
+  if (id === "foundry") {
+    return (
+      <span className="relative block h-6">
+        <span className="absolute top-1/2 left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber" />
+        <span className="absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber" />
+        <span className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-amber/50" />
+      </span>
+    );
+  }
   if (id === "reactor") {
     return (
       <span className="relative block h-6">

@@ -136,4 +136,3 @@ function main(argv) {
 if (isMainModule(import.meta.url)) {
   main(process.argv.slice(2));
 }
-

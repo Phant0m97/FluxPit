@@ -145,7 +145,9 @@ function asGun(value: unknown, fallback: GunId): GunId {
 }
 
 function asMap(value: unknown): MapId {
-  return value === "reactor" || value === "cargo" || value === "yard" ? value : "yard";
+  return value === "reactor" || value === "cargo" || value === "frost" || value === "foundry" || value === "yard"
+    ? value
+    : "yard";
 }
 
 function asMode(value: unknown): ModeId {
