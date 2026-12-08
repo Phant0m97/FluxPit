@@ -69,6 +69,8 @@ const BORDER: Record<OperatorId, string> = {
   outlaw: "border-op-outlaw",
 };
 
+const MULTIPLAYER_AVAILABLE = import.meta.env.VITE_STATIC_EXPORT !== "true";
+
 const TEXT: Record<OperatorId, string> = {
   alpha: "text-op-alpha",
   dread: "text-op-dread",
@@ -321,6 +323,7 @@ export function Lobby() {
         <ModeSheet
           modeId={modeId}
           mapId={mapId}
+          multiplayerAvailable={MULTIPLAYER_AVAILABLE}
           online={online}
           joinCode={joinCode}
           note={net?.note ?? ""}
@@ -506,6 +509,7 @@ function ClubPanel({
 function ModeSheet({
   modeId,
   mapId,
+  multiplayerAvailable,
   online,
   joinCode,
   note,
@@ -522,6 +526,7 @@ function ModeSheet({
 }: {
   modeId: ModeId;
   mapId: MapId;
+  multiplayerAvailable: boolean;
   online: boolean;
   joinCode: string;
   note: string;
@@ -597,10 +602,12 @@ function ModeSheet({
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" className="min-h-12 rounded-full border border-white/20 font-display text-white" onClick={onOnline}>
-                Online
-              </button>
+            <div className={`grid ${multiplayerAvailable ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
+              {multiplayerAvailable ? (
+                <button type="button" className="min-h-12 rounded-full border border-white/20 font-display text-white" onClick={onOnline}>
+                  Online
+                </button>
+              ) : null}
               <button type="button" className="min-h-12 rounded-full bg-amber font-display text-lg text-amber-fg" onClick={onSolo}>
                 Solo
               </button>

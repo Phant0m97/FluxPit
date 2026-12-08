@@ -229,6 +229,12 @@ export default defineConfig(({ command, isPreview }) => ({
       router: {
         basepath: "/flux-pit",
       },
+      spa: {
+        enabled: true,
+        prerender: {
+          outputPath: "/index.html",
+        },
+      },
     }),
     ...(command === "build" || isPreview
       ? [
